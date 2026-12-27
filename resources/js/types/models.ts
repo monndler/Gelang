@@ -26,4 +26,13 @@ export interface Filters {
     sort?: string;
 }
 
+export type SeatStatus = 'available' | 'held' | 'sold' | 'blocked';
+
+export interface Seat {
+    id: number;
+    row_label: string;
+    number: number;
+    status: SeatStatus;
+}
+
 export const rupiah = (n: number) => 'Rp' + n.toLocaleString('id-ID');

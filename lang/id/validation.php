@@ -26,6 +26,6 @@ return [
         'venue_name' => 'nama venue', 'venue_address' => 'alamat venue', 'city' => 'kota',
         'doors_open_at' => 'waktu pintu dibuka', 'starts_at' => 'waktu mulai konser',
         'sales_start_at' => 'awal penjualan', 'sales_end_at' => 'akhir penjualan',
-        'price' => 'harga', 'quota' => 'kuota',
+        'price' => 'harga', 'quota' => 'kuota', 'rows' => 'jumlah baris', 'per_row' => 'kursi per baris', 'seat_ids' => 'kursi',
     ],
 ];

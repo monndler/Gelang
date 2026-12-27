@@ -7,6 +7,7 @@ use App\Http\Controllers\ConcertDetailController;
 use App\Http\Controllers\Organizer\CategoryController;
 use App\Http\Controllers\Organizer\ConcertController as OrganizerConcertController;
 use App\Http\Controllers\Organizer\RegistrationController;
+use App\Http\Controllers\Organizer\SeatController;
 use App\Http\Controllers\Organizer\SettingController;
 use Illuminate\Support\Facades\Route;
 
@@ -45,6 +46,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/organizer/concerts/{concert}/categories', [CategoryController::class, 'store']);
         Route::put('/organizer/concerts/{concert}/categories/{category}', [CategoryController::class, 'update']);
         Route::delete('/organizer/concerts/{concert}/categories/{category}', [CategoryController::class, 'destroy']);
+        Route::get('/organizer/concerts/{concert}/categories/{category}/seats', [SeatController::class, 'index']);
+        Route::post('/organizer/concerts/{concert}/categories/{category}/seats', [SeatController::class, 'update']);
     });
 
     Route::middleware('can:super-admin')->prefix('admin')->group(function () {

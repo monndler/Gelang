@@ -12,7 +12,7 @@ interface Concert {
     doors_open_at: string; starts_at: string; sales_start_at: string; sales_end_at: string;
 }
 
-interface Category { id: number; name: string; price: number; quota: number; reserved: number; sold: number }
+interface Category { id: number; name: string; type: 'seated' | 'standing'; price: number; quota: number; rows: number | null; per_row: number | null }
 
 const box = 'flex flex-col gap-4 rounded-[14px] border border-line bg-white p-5';
 
@@ -99,7 +99,7 @@ export default function ConcertForm({ concert, categories }: { concert: Concert 
                 {concert && (
                     <>
                         <section className={box}>
-                            <h2 className="font-display text-xl font-bold">Kategori tiket (berdiri)</h2>
+                            <h2 className="font-display text-xl font-bold">Kategori tiket</h2>
                             {categories.map((c) => <CategoryRow key={c.id} base={url} category={c} locked={locked} />)}
                             {!locked && <CategoryRow key={`new-${categories.length}`} base={url} locked={false} />}
                         </section>
@@ -128,7 +128,9 @@ export default function ConcertForm({ concert, categories }: { concert: Concert 
 function CategoryRow({ base, category, locked }: { base: string; category?: Category; locked: boolean }) {
     const { data, setData, post, put, processing, errors } = useForm({
         name: category?.name ?? '', price: String(category?.price ?? ''), quota: String(category?.quota ?? ''),
+        type: category?.type ?? 'standing', rows: String(category?.rows ?? ''), per_row: String(category?.per_row ?? ''),
     });
+    const seated = data.type === 'seated';
 
     return (
         <form className="flex flex-col gap-2 border-t border-line pt-4" onSubmit={(e) => {
@@ -138,11 +140,30 @@ function CategoryRow({ base, category, locked }: { base: string; category?: Cate
             <fieldset disabled={locked} className="grid gap-3 sm:grid-cols-3">
                 <Field label="Nama kategori" value={data.name} onChange={(e) => setData('name', e.target.value)} error={errors.name} required />
                 <Field label="Harga (Rp)" type="number" min={1000} value={data.price} onChange={(e) => setData('price', e.target.value)} error={errors.price} required />
-                <Field label="Kuota" type="number" min={1} value={data.quota} onChange={(e) => setData('quota', e.target.value)} error={errors.quota} required />
+                {!category && (
+                    <label className="flex flex-col gap-1 text-sm font-semibold">
+                        Jenis
+                        <select value={data.type} onChange={(e) => setData('type', e.target.value as Category['type'])} className="h-11 rounded-md border border-line bg-white px-3 font-normal">
+                            <option value="standing">Berdiri</option>
+                            <option value="seated">Berkursi</option>
+                        </select>
+                    </label>
+                )}
+                {seated ? (
+                    <>
+                        <Field label="Jumlah baris (maks. 26)" type="number" min={1} max={26} value={data.rows} onChange={(e) => setData('rows', e.target.value)} error={errors.rows} required />
+                        <Field label="Kursi per baris (maks. 20)" type="number" min={1} max={20} value={data.per_row} onChange={(e) => setData('per_row', e.target.value)} error={errors.per_row} required />
+                    </>
+                ) : (
+                    <Field label="Kuota" type="number" min={1} value={data.quota} onChange={(e) => setData('quota', e.target.value)} error={errors.quota} required />
+                )}
             </fieldset>
             {!locked && (
                 <div className="flex gap-4 text-sm font-semibold">
                     <button disabled={processing} className="text-primary">{category ? 'Simpan kategori' : 'Tambah kategori'}</button>
+                    {category?.type === 'seated' && (
+                        <Link href={`${base}/categories/${category.id}/seats`} className="text-primary">Atur denah ({category.quota} kursi)</Link>
+                    )}
                     {category && (
                         <button type="button" className="text-magenta" onClick={() => confirm(`Hapus kategori ${category.name}?`) && router.delete(`${base}/categories/${category.id}`, { preserveScroll: true })}>
                             Hapus

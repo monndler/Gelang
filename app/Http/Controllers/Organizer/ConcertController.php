@@ -67,7 +67,12 @@ class ConcertController extends Controller
                 'latitude' => $venue->latitude,
                 'longitude' => $venue->longitude,
             ],
-            'categories' => $concert->categories()->orderByDesc('price')->get(['id', 'name', 'price', 'quota', 'reserved', 'sold']),
+            'categories' => $concert->categories()->withMax('seats', 'row_label')->withMax('seats', 'number')
+                ->orderByDesc('price')->get()->map(fn ($c) => [
+                    'id' => $c->id, 'name' => $c->name, 'type' => $c->type, 'price' => (int) $c->price, 'quota' => $c->quota,
+                    'rows' => $c->seats_max_row_label ? ord($c->seats_max_row_label) - 64 : null,
+                    'per_row' => $c->seats_max_number,
+                ]),
         ]);
     }
 
