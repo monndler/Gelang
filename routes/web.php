@@ -4,6 +4,8 @@ use App\Http\Controllers\Admin\OrganizerApprovalController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ConcertController;
 use App\Http\Controllers\ConcertDetailController;
+use App\Http\Controllers\Organizer\CategoryController;
+use App\Http\Controllers\Organizer\ConcertController as OrganizerConcertController;
 use App\Http\Controllers\Organizer\RegistrationController;
 use App\Http\Controllers\Organizer\SettingController;
 use Illuminate\Support\Facades\Route;
@@ -35,6 +37,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/organizer/register', [RegistrationController::class, 'store'])->middleware('throttle:6,1');
     Route::get('/organizer/settings', [SettingController::class, 'edit']);
     Route::put('/organizer/settings', [SettingController::class, 'update']);
+
+    Route::resource('organizer/concerts', OrganizerConcertController::class)->except('show')->names('organizer.concerts');
+    Route::post('/organizer/concerts/{concert}/publish', [OrganizerConcertController::class, 'publish']);
+    Route::post('/organizer/concerts/{concert}/cancel', [OrganizerConcertController::class, 'cancel']);
+    Route::scopeBindings()->group(function () {
+        Route::post('/organizer/concerts/{concert}/categories', [CategoryController::class, 'store']);
+        Route::put('/organizer/concerts/{concert}/categories/{category}', [CategoryController::class, 'update']);
+        Route::delete('/organizer/concerts/{concert}/categories/{category}', [CategoryController::class, 'destroy']);
+    });
 
     Route::middleware('can:super-admin')->prefix('admin')->group(function () {
         Route::get('/organizers', [OrganizerApprovalController::class, 'index']);

@@ -2,7 +2,7 @@ import { Link } from '@inertiajs/react';
 import AuthCard from '../../components/AuthCard';
 
 const text = {
-    pending: 'Menunggu persetujuan admin. Sambil menunggu, lengkapi kontak dan Server Key.',
+    pending: 'Menunggu persetujuan admin. Sambil menunggu, lengkapi pengaturan dan buat draf konser.',
     active: 'Akun penyelenggara aktif.',
     disabled: 'Akun penyelenggara dinonaktifkan. Konsernya tidak tampil di katalog.',
 };
@@ -11,7 +11,12 @@ export default function Status({ organizer }: { organizer: { name: string; statu
     return (
         <AuthCard title={organizer.name}>
             <p>{text[organizer.status]}</p>
-            {organizer.status !== 'disabled' && <Link href="/organizer/settings" className="font-semibold text-primary">Buka pengaturan</Link>}
+            {organizer.status !== 'disabled' && (
+                <>
+                    <Link href="/organizer/concerts" className="font-semibold text-primary">Kelola konser</Link>
+                    <Link href="/organizer/settings" className="font-semibold text-primary">Buka pengaturan</Link>
+                </>
+            )}
         </AuthCard>
     );
 }
