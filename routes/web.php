@@ -6,6 +6,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\ConcertController;
 use App\Http\Controllers\ConcertDetailController;
 use App\Http\Controllers\Organizer\CategoryController;
+use App\Http\Controllers\PaymentWebhookController;
 use App\Http\Controllers\Organizer\ConcertController as OrganizerConcertController;
 use App\Http\Controllers\Organizer\RegistrationController;
 use App\Http\Controllers\Organizer\SeatController;
@@ -14,6 +15,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [ConcertController::class, 'index']);
 Route::get('/concerts/{slug}', ConcertDetailController::class)->name('concerts.show');
+
+Route::post('/webhooks/midtrans', PaymentWebhookController::class);
 
 Route::middleware('guest')->group(function () {
     Route::inertia('/register', 'auth/Register')->name('register');
@@ -38,6 +41,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/concerts/{slug}/tickets', [CheckoutController::class, 'store'])->middleware('throttle:10,1');
     Route::get('/orders/{order:code}', [CheckoutController::class, 'show'])->name('orders.show');
     Route::delete('/orders/{order:code}', [CheckoutController::class, 'destroy']);
+    Route::post('/orders/{order:code}/pay', [CheckoutController::class, 'pay'])->middleware('throttle:10,1');
+    Route::post('/orders/{order:code}/check', [CheckoutController::class, 'check'])->middleware('throttle:6,1');
+    Route::get('/orders/{order:code}/qr', [CheckoutController::class, 'qr']);
 
     Route::get('/organizer', [RegistrationController::class, 'show'])->name('organizer.show');
     Route::get('/organizer/register', [RegistrationController::class, 'create'])->name('organizer.register');
