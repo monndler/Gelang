@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\OrganizerApprovalController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\ConcertController;
 use App\Http\Controllers\ConcertDetailController;
 use App\Http\Controllers\Organizer\CategoryController;
@@ -33,6 +34,11 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/concerts/{slug}/tickets', [CheckoutController::class, 'select']);
+    Route::post('/concerts/{slug}/tickets', [CheckoutController::class, 'store'])->middleware('throttle:10,1');
+    Route::get('/orders/{order:code}', [CheckoutController::class, 'show'])->name('orders.show');
+    Route::delete('/orders/{order:code}', [CheckoutController::class, 'destroy']);
+
     Route::get('/organizer', [RegistrationController::class, 'show'])->name('organizer.show');
     Route::get('/organizer/register', [RegistrationController::class, 'create'])->name('organizer.register');
     Route::post('/organizer/register', [RegistrationController::class, 'store'])->middleware('throttle:6,1');

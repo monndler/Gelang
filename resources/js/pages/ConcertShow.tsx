@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+﻿import { Head, Link } from '@inertiajs/react';
 import PublicLayout from '../layouts/PublicLayout';
 import { rupiah } from '../types/models';
 
@@ -47,7 +47,7 @@ export default function ConcertShow({ concert, venue, organizer, categories }: P
 
                     <header className="flex flex-col gap-2">
                         <h1 className="font-display text-4xl font-bold lg:text-5xl">{concert.title}</h1>
-                        <p className="text-lg">{concert.artist}</p>
+                        {concert.artist !== concert.title && <p className="text-lg">{concert.artist}</p>}
                         <p>{concert.date}</p>
                         <p className="text-sm text-muted">
                             {concert.doorsAt && `Pintu dibuka ${concert.doorsAt}, `}mulai {concert.startsAt}
@@ -71,7 +71,7 @@ export default function ConcertShow({ concert, venue, organizer, categories }: P
 
                     <section className={card}>
                         <h2 className={heading}>{venue.name}</h2>
-                        <p className="mb-3 text-sm">{venue.address}, {venue.city}</p>
+                        <p className="mb-3 text-sm">{venue.address.includes(venue.city) ? venue.address : `${venue.address}, ${venue.city}`}</p>
                         <iframe
                             title={`Peta ${venue.name}`}
                             src={`https://maps.google.com/maps?q=${encodeURIComponent(place)}&z=15&output=embed`}
@@ -106,9 +106,7 @@ export default function ConcertShow({ concert, venue, organizer, categories }: P
                         </ul>
                         {status && <p role="status" className="mt-2 text-sm font-semibold">{status}</p>}
                         {!status && (
-                            <button type="button" disabled className="mt-3 w-full rounded-md bg-primary px-6 py-3 font-semibold text-white opacity-50">
-                                Pilih tiket (segera)
-                            </button>
+                            <Link href={`/concerts/${concert.slug}/tickets`} className="mt-3 block rounded-md bg-primary px-6 py-3 text-center font-semibold text-white">Pilih tiket</Link>
                         )}
                     </section>
 
