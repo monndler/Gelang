@@ -1,0 +1,12 @@
+@theme {
+    --color-ink: #17124a;
+    --color-paper: #f6f7fb;
+    --color-primary: #2438e0;
+    --color-magenta: #c81e63;
+    --color-wristband: #ffc928;
+    --color-go: #0f7a52;
+    --color-line: #d8dceb;
+    --color-muted: #5a5685;
+    --font-sans: 'Instrument Sans', sans-serif;
+    --font-display: 'Bricolage Grotesque', sans-serif;
+}
