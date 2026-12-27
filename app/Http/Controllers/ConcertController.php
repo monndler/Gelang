@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\ConcertStatus;
+use App\Enums\OrganizerStatus;
 use App\Models\Concert;
 use App\Models\Venue;
 use Illuminate\Http\Request;
@@ -25,7 +26,8 @@ class ConcertController extends Controller
 
         $base = fn () => Concert::query()
             ->where('status', ConcertStatus::Published)
-            ->where('starts_at', '>=', now());
+            ->where('starts_at', '>=', now())
+            ->whereHas('organizer', fn ($o) => $o->where('status', OrganizerStatus::Active));
 
         $card = fn () => $base()->with('venue')
             ->withMin('categories', 'price')

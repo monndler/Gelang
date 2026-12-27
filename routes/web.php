@@ -1,8 +1,44 @@
 <?php
 
+use App\Http\Controllers\Admin\OrganizerApprovalController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ConcertController;
+use App\Http\Controllers\ConcertDetailController;
+use App\Http\Controllers\Organizer\RegistrationController;
+use App\Http\Controllers\Organizer\SettingController;
 use Illuminate\Support\Facades\Route;
 
-use App\Http\Controllers\ConcertDetailController;
-
-Route::get('/', [\App\Http\Controllers\ConcertController::class, 'index']);
+Route::get('/', [ConcertController::class, 'index']);
 Route::get('/concerts/{slug}', ConcertDetailController::class)->name('concerts.show');
+
+Route::middleware('guest')->group(function () {
+    Route::inertia('/register', 'auth/Register')->name('register');
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:6,1');
+    Route::inertia('/login', 'auth/Login')->name('login');
+    Route::post('/login', [AuthController::class, 'login']);
+    Route::inertia('/forgot-password', 'auth/ForgotPassword')->name('password.request');
+    Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])->middleware('throttle:6,1')->name('password.email');
+    Route::get('/reset-password/{token}', [AuthController::class, 'showReset'])->name('password.reset');
+    Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:6,1')->name('password.update');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('/email/verify', [AuthController::class, 'verifyNotice'])->name('verification.notice');
+    Route::get('/email/verify/{id}/{hash}', [AuthController::class, 'verify'])->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
+    Route::post('/email/verification-notification', [AuthController::class, 'resendVerification'])->middleware('throttle:6,1')->name('verification.send');
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+});
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/organizer', [RegistrationController::class, 'show'])->name('organizer.show');
+    Route::get('/organizer/register', [RegistrationController::class, 'create'])->name('organizer.register');
+    Route::post('/organizer/register', [RegistrationController::class, 'store'])->middleware('throttle:6,1');
+    Route::get('/organizer/settings', [SettingController::class, 'edit']);
+    Route::put('/organizer/settings', [SettingController::class, 'update']);
+
+    Route::middleware('can:super-admin')->prefix('admin')->group(function () {
+        Route::get('/organizers', [OrganizerApprovalController::class, 'index']);
+        Route::post('/organizers/{organizer}/approve', [OrganizerApprovalController::class, 'approve']);
+        Route::post('/organizers/{organizer}/disable', [OrganizerApprovalController::class, 'disable']);
+    });
+});

@@ -18,12 +18,14 @@ class ConcertDetailController extends Controller
             ->first();
         abort_unless($concert, 404);
 
-        $venue = DB::table('venues')->find($concert->venue_id);
-
-        // Pilih kolom satu per satu supaya server key tidak ikut terkirim
+        // Kolom dipilih satu per satu supaya server key tidak ikut terkirim
         $organizer = DB::table('organizers')
             ->where('id', $concert->organizer_id)
+            ->where('status', 'active')
             ->first(['name', 'contact_phone', 'contact_email']);
+        abort_unless($organizer, 404);
+
+        $venue = DB::table('venues')->find($concert->venue_id);
 
         $categories = DB::table('ticket_categories')
             ->where('concert_id', $concert->id)

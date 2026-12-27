@@ -1,0 +1,17 @@
+import { Link } from '@inertiajs/react';
+import AuthCard from '../../components/AuthCard';
+
+const text = {
+    pending: 'Menunggu persetujuan admin. Sambil menunggu, lengkapi kontak dan Server Key.',
+    active: 'Akun penyelenggara aktif.',
+    disabled: 'Akun penyelenggara dinonaktifkan. Konsernya tidak tampil di katalog.',
+};
+
+export default function Status({ organizer }: { organizer: { name: string; status: keyof typeof text } }) {
+    return (
+        <AuthCard title={organizer.name}>
+            <p>{text[organizer.status]}</p>
+            {organizer.status !== 'disabled' && <Link href="/organizer/settings" className="font-semibold text-primary">Buka pengaturan</Link>}
+        </AuthCard>
+    );
+}
