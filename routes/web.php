@@ -11,6 +11,9 @@ use App\Http\Controllers\Organizer\ConcertController as OrganizerConcertControll
 use App\Http\Controllers\Organizer\RegistrationController;
 use App\Http\Controllers\Organizer\SeatController;
 use App\Http\Controllers\Organizer\SettingController;
+use App\Http\Controllers\TicketController;
+use App\Http\Controllers\Gate\RedeemController;
+use App\Http\Controllers\Organizer\StaffController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [ConcertController::class, 'index']);
@@ -44,6 +47,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/orders/{order:code}/pay', [CheckoutController::class, 'pay'])->middleware('throttle:10,1');
     Route::post('/orders/{order:code}/check', [CheckoutController::class, 'check'])->middleware('throttle:6,1');
     Route::get('/orders/{order:code}/qr', [CheckoutController::class, 'qr']);
+
+    Route::get('/tickets', TicketController::class);
+
+    Route::get('/gate', [RedeemController::class, 'index']);
+    Route::get('/gate/concerts/{concert}', [RedeemController::class, 'show']);
+    Route::post('/gate/concerts/{concert}/redeem', [RedeemController::class, 'store'])->middleware('throttle:120,1');
+
+    Route::get('/organizer/staff', [StaffController::class, 'index']);
+    Route::post('/organizer/staff', [StaffController::class, 'store'])->middleware('throttle:10,1');
+    Route::put('/organizer/staff/{user}', [StaffController::class, 'update']);
+    Route::delete('/organizer/staff/{user}', [StaffController::class, 'destroy']);
 
     Route::get('/organizer', [RegistrationController::class, 'show'])->name('organizer.show');
     Route::get('/organizer/register', [RegistrationController::class, 'create'])->name('organizer.register');

@@ -11,7 +11,7 @@ use RuntimeException;
 // Dibuat per penyelenggara, karena dana masuk ke akun Midtrans masing-masing
 class MidtransService
 {
-    public function __construct(private string $serverKey) {}
+    public function __construct(private string $serverKey, private string $signatureKey) {}
 
     public static function for(Organizer $organizer): self
     {
@@ -19,7 +19,8 @@ class MidtransService
             throw new RuntimeException('Server key belum diisi.');
         }
 
-        return new self($organizer->midtrans_server_key);
+        // Akun lama: Signature Secret Key sama dengan Server Key
+        return new self($organizer->midtrans_server_key, $organizer->midtrans_signature_key ?: $organizer->midtrans_server_key);
     }
 
     /** @return string URL gambar QR */
@@ -54,7 +55,7 @@ class MidtransService
 
     public function validSignature(array $p): bool
     {
-        $expected = hash('sha512', ($p['order_id'] ?? '').($p['status_code'] ?? '').($p['gross_amount'] ?? '').$this->serverKey);
+        $expected = hash('sha512', ($p['order_id'] ?? '').($p['status_code'] ?? '').($p['gross_amount'] ?? '').$this->signatureKey);
 
         return hash_equals($expected, (string) ($p['signature_key'] ?? ''));
     }

@@ -20,6 +20,7 @@ class SettingController extends Controller
             'organizer' => $organizer->only('name', 'pic_name', 'contact_email', 'contact_phone'),
             // Hanya status terisi, key-nya tidak pernah dikirim ke browser
             'hasServerKey' => filled($organizer->getRawOriginal('midtrans_server_key')),
+            'hasSignatureKey' => filled($organizer->getRawOriginal('midtrans_signature_key')),
         ]);
     }
 
@@ -32,10 +33,13 @@ class SettingController extends Controller
             'contact_email' => 'required|email|max:255',
             'contact_phone' => ['required', 'regex:/^(\+62|62|0)8\d{7,12}$/'],
             'midtrans_server_key' => 'nullable|string|max:255',
+            'midtrans_signature_key' => 'nullable|string|max:255',
         ]);
 
-        if (blank($data['midtrans_server_key'] ?? null)) {
-            unset($data['midtrans_server_key']); // kosong = pakai yang lama
+        foreach (['midtrans_server_key', 'midtrans_signature_key'] as $key) {
+            if (blank($data[$key] ?? null)) {
+                unset($data[$key]); // kosong = pakai yang lama
+            }
         }
 
         $organizer->update($data);

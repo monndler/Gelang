@@ -14,6 +14,7 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'auth' => ['user' => $request->user()?->only('name', 'email', 'is_super_admin')],
+            'canScan' => fn () => (bool) $request->user()?->organizers()->exists(),
             'status' => fn () => $request->session()->get('status'),
         ];
     }

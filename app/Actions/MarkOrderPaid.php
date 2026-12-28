@@ -6,6 +6,7 @@ use App\Enums\CategoryType;
 use App\Enums\ConcertStatus;
 use App\Enums\OrderStatus;
 use App\Enums\SeatStatus;
+use App\Jobs\SendTicketEmail;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Seat;
@@ -63,6 +64,7 @@ class MarkOrderPaid
                 $item->ticket()->create(['qr_token' => Str::random(40), 'code' => $this->ticketCode()]);
             }
             $order->update(['status' => OrderStatus::Paid, 'paid_at' => now()]);
+            SendTicketEmail::dispatch($order)->afterCommit();
         }, 3);
     }
 

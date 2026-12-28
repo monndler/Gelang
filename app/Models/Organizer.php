@@ -16,15 +16,17 @@ class Organizer extends Model
         'contact_phone',
         'contact_email',
         'midtrans_server_key',
+        'midtrans_signature_key',
     ];
 
-    protected $hidden = ['midtrans_server_key'];
+    protected $hidden = ['midtrans_server_key', 'midtrans_signature_key'];
 
     protected function casts(): array
     {
         return [
             'status' => OrganizerStatus::class,
             'midtrans_server_key' => 'encrypted',
+            'midtrans_signature_key' => 'encrypted',
         ];
     }
 

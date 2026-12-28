@@ -18,5 +18,5 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Server key tidak boleh ikut tersimpan di session saat validasi gagal
-        $exceptions->dontFlash(['midtrans_server_key']);
+        $exceptions->dontFlash(['midtrans_server_key', 'midtrans_signature_key']);
     })->create();

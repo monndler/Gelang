@@ -2,7 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
 export default function PublicLayout({ children, search }: { children: ReactNode; search?: ReactNode }) {
-    const { auth } = usePage<{ auth: { user: { name: string; is_super_admin: boolean } | null } }>().props;
+    const { auth, canScan } = usePage<{ canScan?: boolean; auth: { user: { name: string; is_super_admin: boolean } | null } }>().props;
 
     return (
         <div className="flex min-h-screen flex-col bg-paper font-sans text-ink">
@@ -14,6 +14,8 @@ export default function PublicLayout({ children, search }: { children: ReactNode
                         {auth.user ? (
                             <>
                                 {auth.user.is_super_admin && <Link href="/admin/organizers">Admin</Link>}
+                                <Link href="/tickets">Tiket kamu</Link>
+                                {canScan && <Link href="/gate">Gate</Link>}
                                 <Link href="/organizer">Penyelenggara</Link>
                                 <span className="max-w-32 truncate">{auth.user.name}</span>
                                 <Link href="/logout" method="post" as="button" className="text-primary">Keluar</Link>
