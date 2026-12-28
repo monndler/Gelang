@@ -15,7 +15,7 @@
 
 </div>
 
-> 🚧 **Tahap pengembangan.** Semua fitur MVP sudah ditulis. Uji konkurensi, uji beban, dan deployment belum dikerjakan.
+> 🚧 **Tahap pengembangan.** Semua fitur MVP sudah ditulis. Versi demo sudah online di [gelang.ethiodeploy.app](https://gelang.ethiodeploy.app). Uji konkurensi dan uji beban belum dikerjakan.
 
 ---
 
@@ -28,6 +28,7 @@
 - [Fitur](#-fitur)
 - [Arsitektur](#-arsitektur)
 - [Halaman](#-halaman)
+- [Deployment](#-deployment)
 - [Testing](#-testing)
 - [Belum Dikerjakan](#-belum-dikerjakan)
 - [Masalah Umum](#-masalah-umum)
@@ -211,6 +212,45 @@ resources/js/
 
 ---
 
+## 🌐 Deployment
+
+Demo berjalan di EthioDeploy paket gratis: web tidur kalau tidak ada pengunjung, dan file unggahan (poster) hilang setiap deploy ulang.
+
+1. Buat project dari repo GitHub, lalu tambahkan addon **MySQL**.
+2. Isi **Env Vars**:
+
+   ```env
+   APP_ENV=production
+   APP_DEBUG=false
+   APP_URL=https://gelang.ethiodeploy.app
+   QUEUE_CONNECTION=sync
+   MAIL_MAILER=log
+   ```
+
+3. **Start Command** untuk deploy pertama (mengisi data contoh):
+
+   ```bash
+   php artisan migrate --force && php artisan db:seed --class=GelangSeeder --force && (php artisan schedule:work &) && ethiodeploy-start
+   ```
+
+4. Setelah berhasil, ganti **Start Command** lalu deploy ulang:
+
+   ```bash
+   php artisan migrate --force && (php artisan schedule:work &) && ethiodeploy-start
+   ```
+
+### Akun super admin di server
+
+Daftar dulu di `/register`, lalu jalankan di SQL editor addon MySQL. Ganti `saya@example.com` dengan email yang didaftarkan:
+
+```sql
+UPDATE users SET is_super_admin = 1, email_verified_at = NOW() WHERE email = 'saya@example.com';
+```
+
+Logout lalu login lagi.
+
+---
+
 ## 🧪 Testing
 
 ```powershell
@@ -228,7 +268,7 @@ Tes memakai SQLite di memori, jadi database `gelang` tidak tersentuh. Tes ini **
 - [ ] Gambar QR di dalam email (sekarang kode tiket dan link)
 - [ ] Penyesuaian tampilan HP
 - [ ] Redis untuk cache dan queue
-- [ ] Deployment: HTTPS, SMTP, cron, Supervisor
+- [ ] Deployment produksi: SMTP, queue worker, penyimpanan poster permanen, server yang tidak tidur
 
 ---
 
