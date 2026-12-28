@@ -15,6 +15,7 @@ use App\Http\Controllers\TicketController;
 use App\Http\Controllers\Gate\RedeemController;
 use App\Http\Controllers\Organizer\StaffController;
 use App\Http\Controllers\Organizer\OrderController;
+use App\Http\Controllers\Organizer\SummaryController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [ConcertController::class, 'index']);
@@ -55,6 +56,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/gate/concerts/{concert}', [RedeemController::class, 'show']);
     Route::post('/gate/concerts/{concert}/redeem', [RedeemController::class, 'store'])->middleware('throttle:120,1');
 
+    Route::get('/organizer/summary', [SummaryController::class, 'index']);
+    Route::get('/organizer/summary/export', [SummaryController::class, 'export']);
     Route::get('/organizer/orders', [OrderController::class, 'index']);
     Route::get('/organizer/orders/{order:code}', [OrderController::class, 'show']);
     Route::post('/organizer/orders/{order:code}/refund', [OrderController::class, 'refund']);
