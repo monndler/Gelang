@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Organizer;
 
 use App\Enums\ConcertStatus;
+use App\Enums\OrderStatus;
 use App\Enums\OrganizerStatus;
 use App\Http\Controllers\Controller;
+use App\Jobs\SendCancellationEmail;
 use App\Models\Concert;
 use App\Models\Organizer;
 use Illuminate\Http\RedirectResponse;
@@ -110,6 +112,10 @@ class ConcertController extends Controller
         Gate::authorize('manage', $concert);
         abort_unless($concert->status === ConcertStatus::Published, 403);
         $concert->update(['status' => ConcertStatus::Cancelled]);
+
+        // Email dikirim lewat queue, satu per pesanan yang sudah dibayar
+        $concert->orders()->whereIn('status', [OrderStatus::Paid, OrderStatus::NeedsRefund])
+            ->eachById(fn ($order) => SendCancellationEmail::dispatch($order));
 
         return back()->with('status', 'Konser dibatalkan.');
     }

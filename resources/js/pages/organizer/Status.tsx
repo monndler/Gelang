@@ -14,6 +14,7 @@ export default function Status({ organizer }: { organizer: { name: string; statu
             {organizer.status !== 'disabled' && (
                 <>
                     <Link href="/organizer/concerts" className="font-semibold text-primary">Kelola konser</Link>
+                    <Link href="/organizer/orders" className="font-semibold text-primary">Pesanan dan refund</Link>
                     <Link href="/organizer/staff" className="font-semibold text-primary">Petugas gate</Link>
                     <Link href="/organizer/settings" className="font-semibold text-primary">Buka pengaturan</Link>
                 </>
