@@ -1,17 +1,23 @@
 @theme {
-    --color-ink: #17124a;
-    --color-paper: #f6f7fb;
-    --color-primary: #2438e0;
-    --color-magenta: #c81e63;
+    --color-surface: #1f1f23;
+    --color-coral: #e5434b;
+    --color-ink: #f4f4f5;
+    --color-paper: #161618;
+    --color-primary: #19b5da;
+    --color-magenta: #ff6b9d;
     --color-wristband: #ffc928;
-    --color-go: #0f7a52;
-    --color-line: #d8dceb;
-    --color-muted: #5a5685;
+    --color-go: #4ecb98;
+    --color-line: #38383d;
+    --color-muted: #a1a1aa;
     --font-sans: 'Instrument Sans', sans-serif;
-    --font-display: 'Bricolage Grotesque', sans-serif;
+    --font-display: 'Montserrat', sans-serif;
 }
 
 @layer base {
+    html {
+        color-scheme: dark;
+    }
+
     body {
         background: var(--color-paper);
         color: var(--color-ink);
@@ -52,7 +58,20 @@
         padding: 0.5rem 1rem;
         border: 1px solid var(--color-line);
         border-radius: 0.375rem;
-        background: white;
+        background: var(--color-surface);
         cursor: pointer;
     }
+}
+
+/* Halaman lama masih memakai bg-white dan text-white: samakan dengan tema gelap */
+.bg-white {
+    background-color: var(--color-surface);
+}
+
+.bg-primary.text-white,
+.bg-ink.text-white,
+.bg-go.text-white,
+.bg-magenta.text-white,
+.bg-wristband {
+    color: #111;
 }
