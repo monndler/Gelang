@@ -32,10 +32,8 @@ class AuthController extends Controller
         $user = User::create($data);
         event(new Registered($user)); // mengirim email verifikasi
 
-        Auth::login($user);
-        $request->session()->regenerate();
-
-        return redirect()->route('verification.notice');
+        return redirect()->route('login')
+            ->with('status', 'Akun dibuat. Buka email kamu, klik link verifikasi, lalu masuk.');;
     }
 
     public function login(Request $request): RedirectResponse

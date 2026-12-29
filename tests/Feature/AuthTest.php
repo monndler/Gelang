@@ -21,9 +21,9 @@ class AuthTest extends TestCase
         $this->post('/register', [
             'name' => 'Budi', 'email' => 'budi@example.test',
             'password' => 'rahasia123', 'password_confirmation' => 'rahasia123',
-        ])->assertRedirect('/email/verify');
+        ])->assertRedirect('/login');
+        $this->assertGuest();
 
-        $this->assertAuthenticated();
         Notification::assertSentTo(User::firstOrFail(), VerifyEmail::class);
     }
 
